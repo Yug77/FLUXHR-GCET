@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>HRMS | Welcome</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #2563eb;
+            --dark: #0f172a;
+            --light: #f8fafc;
+            --glass: rgba(255, 255, 255, 0.15);
+            --border: rgba(255, 255, 255, 0.25);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1e3a8a, #0f172a);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .container {
+            background: var(--glass);
+            backdrop-filter: blur(14px);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 50px 60px;
+            text-align: center;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.35);
+            max-width: 480px;
+            width: 100%;
+        }
+
+        .container h1 {
+            font-size: 34px;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .container h1 span {
+            color: #93c5fd;
+        }
+
+        .container p {
+            font-size: 15px;
+            color: #e5e7eb;
+            margin-bottom: 35px;
+            line-height: 1.6;
+        }
+
+        .login-btn {
+            display: inline-block;
+            padding: 14px 40px;
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            text-decoration: none;
+            border-radius: 12px;
+            box-shadow: 0 12px 25px rgba(37, 99, 235, 0.5);
+            transition: all 0.3s ease;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 18px 35px rgba(37, 99, 235, 0.7);
+        }
+
+        .footer-text {
+            margin-top: 35px;
+            font-size: 13px;
+            color: #cbd5f5;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Welcome to <span>HRMS</span></h1>
+        <p>
+            Manage employees, attendance, leave, and payroll  
+            with a secure and intelligent HR management system.
+        </p>
+
+        <a href="login.html" class="login-btn">Login</a>
+
+        <div class="footer-text">
+            © 2026 HRMS • Secure Access
+        </div>
+    </div>
+    <script>
+    document.querySelector('form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+    
+    const res = await fetch('/api/login', {method: 'POST', body: formData});
+    const data = await res.json();
+    
+    if(data.success) {
+        window.location.href = '/' + data.dashboard;
+    } else {
+        alert('❌ ' + data.msg);
+    }
+});
+</script>
+</body>
+</html>

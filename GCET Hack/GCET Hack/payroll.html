@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Payroll - Dayflow HRMS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-white font-sans">
+
+    <nav class="border-b border-gray-700 p-4 flex justify-between items-center bg-gray-800">
+        <div class="flex space-x-6 items-center">
+            <span class="font-bold text-xl text-blue-400">Dayflow</span>
+            <a href="#" class="text-gray-400 hover:text-blue-400">Attendance</a>
+            <a href="#" class="text-gray-400 hover:text-blue-400">Time Off</a>
+            <a href="#" class="text-blue-400 border-b-2 border-blue-400">Payroll</a>
+        </div>
+        <div class="w-8 h-8 bg-blue-600 rounded-full border border-gray-500"></div>
+    </nav>
+
+    <div class="max-w-4xl mx-auto mt-10 p-6">
+        <div class="flex justify-between items-center mb-8">
+            <h1 class="text-2xl font-bold">Salary Details</h1>
+            <button class="bg-gray-700 hover:bg-gray-600 text-sm px-4 py-2 rounded-lg flex items-center transition-all">
+                <span class="mr-2">📥</span> Download Last Slip
+            </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-gray-800 p-6 rounded-xl border border-gray-700">
+                <p class="text-gray-400 text-xs uppercase font-bold mb-1">Gross Monthly</p>
+                <p class="text-2xl font-bold text-green-400">$7,500.00</p>
+            </div>
+            <div class="bg-gray-800 p-6 rounded-xl border border-gray-700">
+                <p class="text-gray-400 text-xs uppercase font-bold mb-1">Total Deductions</p>
+                <p class="text-2xl font-bold text-red-400">-$850.00</p>
+            </div>
+            <div class="bg-gray-800 p-6 rounded-xl border border-gray-700">
+                <p class="text-gray-400 text-xs uppercase font-bold mb-1">Net Take-Home</p>
+                <p class="text-2xl font-bold text-blue-400">$6,650.00</p>
+            </div>
+        </div>
+
+        <div class="bg-gray-800 border border-gray-700 rounded-xl overflow-hidden shadow-2xl">
+            <div class="p-5 border-b border-gray-700 bg-gray-700/30">
+                <h3 class="font-semibold">Earnings & Deductions Breakdown</h3>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2">
+                <div class="p-6 border-b md:border-b-0 md:border-r border-gray-700">
+                    <h4 class="text-xs text-gray-500 uppercase font-black mb-4 tracking-widest">Earnings</h4>
+                    <div class="space-y-4">
+                        <div class="flex justify-between border-b border-gray-700 pb-2">
+                            <span class="text-sm">Basic Salary</span>
+                            <span class="font-mono text-sm">$5,000.00</span>
+                        </div>
+                        <div class="flex justify-between border-b border-gray-700 pb-2">
+                            <span class="text-sm">House Rent Allowance (HRA)</span>
+                            <span class="font-mono text-sm">$1,500.00</span>
+                        </div>
+                        <div class="flex justify-between border-b border-gray-700 pb-2">
+                            <span class="text-sm">Conveyance Allowance</span>
+                            <span class="font-mono text-sm">$800.00</span>
+                        </div>
+                        <div class="flex justify-between border-b border-gray-700 pb-2">
+                            <span class="text-sm">Special Bonus</span>
+                            <span class="font-mono text-sm">$200.00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-6">
+                    <h4 class="text-xs text-gray-500 uppercase font-black mb-4 tracking-widest">Deductions</h4>
+                    <div class="space-y-4">
+                        <div class="flex justify-between border-b border-gray-700 pb-2">
+                            <span class="text-sm">Provident Fund (PF)</span>
+                            <span class="font-mono text-sm text-red-400">$450.00</span>
+                        </div>
+                        <div class="flex justify-between border-b border-gray-700 pb-2">
+                            <span class="text-sm">Professional Tax</span>
+                            <span class="font-mono text-sm text-red-400">$50.00</span>
+                        </div>
+                        <div class="flex justify-between border-b border-gray-700 pb-2">
+                            <span class="text-sm">Health Insurance Premium</span>
+                            <span class="font-mono text-sm text-red-400">$350.00</span>
+                        </div>
+                    </div>
+                    <div class="mt-8 p-4 bg-blue-900/20 border border-blue-800 rounded-lg">
+                        <p class="text-xs text-blue-300">Note: Salary structure is managed by HR. For any discrepancies, please contact the Admin department.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

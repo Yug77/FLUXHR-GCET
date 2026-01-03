@@ -1,0 +1,830 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>HR Dashboard — FluxHR</title>
+  <style>
+    :root{
+      --bg:#070810;
+      --panel:#111322;
+      --card:#141622;
+      --stroke:#f5f5f5;
+      --accent:#2463eb;
+      --accent-2:#1e40af;
+      --muted:#a5b4c5;
+      --success:#16a34a;
+      --danger:#dc2626;
+      --glass:rgba(8,20,48,0.03);
+      --radius:10px;
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0}
+
+    body{
+      font-family:"Segoe UI",system-ui,sans-serif;
+      background:radial-gradient(circle at top,#111827 0,#020617 55%);
+      color:#e5e7eb;
+      min-height:100vh;
+      display:flex;
+      flex-direction:column;
+    }
+
+    /* TOP APP BAR */
+    .app-bar{
+      background:#050816;
+      border-bottom:2px solid #1f2937;
+      padding:12px 22px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+    }
+
+    .app-title{
+      font-size:18px;
+      font-weight:600;
+      letter-spacing:0.2px;
+    }
+
+    /* SECOND ROW CONTROLS */
+    .sub-bar{
+      padding:12px 22px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+      background:#0a0f1a;
+      border-bottom:2px solid #1f2937;
+    }
+
+    .btn{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      border:2px solid var(--stroke);
+      padding:8px 14px;
+      border-radius:999px;
+      background:transparent;
+      color:var(--stroke);
+      cursor:pointer;
+      font-weight:600;
+      font-size:13px;
+      transition:all 0.2s;
+    }
+
+    .btn.primary{
+      background:var(--accent);
+      color:#fff;
+      border-color:var(--accent);
+    }
+
+    .btn.ghost{background:transparent;border-color:var(--stroke);color:var(--stroke)}
+
+    .btn.danger{background:#dc2626;color:#fff;border-color:#dc2626}
+
+    .btn.small{padding:6px 10px;border-radius:8px;font-size:12px}
+
+    .search-wrap{flex:1;display:flex;justify-content:center;max-width:420px}
+
+    .search-box,.filter-select{
+      flex:1;
+      padding:8px 14px;
+      border-radius:999px;
+      border:2px solid var(--stroke);
+      background:#020617;
+      color:#e5e7eb;
+      font-size:13px;
+    }
+
+    /* MAIN CONTENT */
+    .container{
+      flex:1;
+      display:grid;
+      grid-template-columns:320px 1fr;
+      gap:24px;
+      padding:20px;
+    }
+
+    /* LEFT PANEL */
+    .panel{
+      background:var(--panel);
+      border:2px solid var(--stroke);
+      border-radius:0;
+      padding:20px;
+      position:relative;
+      height:fit-content;
+    }
+
+    .panel::before{
+      content:"";
+      position:absolute;
+      inset:4px;
+      border:1px solid #4b5563;
+      pointer-events:none;
+    }
+
+    .panel h3{margin:0 0 16px 0;font-size:14px;color:#e5e7eb}
+
+    .stat{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+      margin-top:12px;
+    }
+
+    .stat-item{
+      background:#1e293b;
+      padding:14px;
+      border:2px solid var(--stroke);
+      border-radius:0;
+      text-align:center;
+      position:relative;
+    }
+
+    .stat-item::before{
+      content:"";
+      position:absolute;
+      inset:4px;
+      border:1px solid #4b5563;
+      pointer-events:none;
+      border-radius:0;
+    }
+
+    .stat-num{font-size:22px;font-weight:800;color:#e5e7eb;margin-bottom:4px}
+
+    .stat-label{font-size:12px;color:var(--muted)}
+
+    /* LEAVE ITEMS */
+    .leave-item{
+      margin-bottom:12px;
+      padding:12px;
+      background:#1e293b;
+      border:2px solid var(--stroke);
+      border-radius:0;
+      position:relative;
+    }
+
+    .leave-item::before{
+      content:"";
+      position:absolute;
+      inset:4px;
+      border:1px solid #4b5563;
+      pointer-events:none;
+      border-radius:0;
+    }
+
+    .leave-title{font-weight:700;font-size:13px;margin-bottom:4px}
+
+    .leave-actions{display:flex;gap:6px;margin-top:8px}
+
+    .status-badge{
+      font-size:11px;
+      padding:2px 8px;
+      border-radius:999px;
+      border:1px solid var(--stroke);
+    }
+
+    .status-pending{background:#1e293b;color:var(--muted)}
+    .status-approved{background:var(--success);color:#fff}
+    .status-rejected{background:var(--danger);color:#fff}
+
+    /* RIGHT MAIN */
+    .main-grid{
+      display:flex;
+      flex-direction:column;
+      gap:20px;
+    }
+
+    .table-container{
+      background:var(--panel);
+      border:2px solid var(--stroke);
+      border-radius:0;
+      padding:14px;
+      overflow:auto;
+      position:relative;
+    }
+
+    .table-container::before{
+      content:"";
+      position:absolute;
+      inset:4px;
+      border:1px solid #4b5563;
+      pointer-events:none;
+    }
+
+    table{width:100%;border-collapse:collapse}
+
+    th,td{padding:12px 14px;text-align:left;border-bottom:2px solid #1f2937}
+
+    th{
+      background:#0a0f1a;
+      font-size:13px;
+      color:var(--muted);
+      font-weight:600;
+      position:sticky;top:0;
+    }
+
+    tbody tr:hover{background:#1e293b}
+
+    .avatar-cell img{
+      height:48px;
+      width:48px;
+      border-radius:6px;
+      border:2px solid var(--stroke);
+      object-fit:cover;
+    }
+
+    .salary-cell{font-weight:600;color:#60a5fa}
+
+    /* MODALS */
+    .modal-backdrop{
+      position:fixed;
+      inset:0;
+      background:rgba(5,10,20,0.8);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:20px;
+      z-index:1000;
+    }
+
+    .modal{
+      width:100%;
+      max-width:900px;
+      background:var(--panel);
+      border:2px solid var(--stroke);
+      border-radius:0;
+      padding:24px;
+      max-height:90vh;
+      overflow:auto;
+      position:relative;
+    }
+
+    .modal::before{
+      content:"";
+      position:absolute;
+      inset:4px;
+      border:1px solid #4b5563;
+      pointer-events:none;
+    }
+
+    .modal h3{margin:0 0 16px;font-size:16px;color:#e5e7eb}
+
+    .form-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+      gap:16px;
+    }
+
+    .form-field label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+
+    .form-field input,.form-field select{
+      width:100%;
+      padding:12px;
+      border:2px solid var(--stroke);
+      background:#020617;
+      color:#e5e7eb;
+      border-radius:12px;
+      font-size:14px;
+    }
+
+    .modal-footer{
+      display:flex;
+      gap:12px;
+      justify-content:flex-end;
+      margin-top:20px;
+      padding-top:20px;
+      border-top:2px solid #1f2937;
+    }
+
+    .hidden{display:none}
+
+    /* RESPONSIVE */
+    @media(max-width:900px){
+      .container{grid-template-columns:1fr;padding:12px;gap:20px}
+      .form-grid{grid-template-columns:1fr}
+      .stat{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="app-bar">
+  <div class="app-title">FluxHR — HR Dashboard</div>
+  <div>Welcome back, <strong>Admin</strong></div>
+</div>
+
+<!-- CONTROLS BAR -->
+<div class="sub-bar">
+  <button class="btn primary" id="btnAdd">+ Add Employee</button>
+  <div class="search-wrap">
+    <input class="search-box" id="search" placeholder="Search by name, ID, email...">
+  </div>
+  <div style="display:flex;gap:8px">
+    <button class="btn" id="exportCsv">Export CSV</button>
+    <input type="file" id="importCsv" accept="text/csv" style="display:none"/>
+    <button class="btn ghost" id="importBtn">Import</button>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<main class="container">
+  <!-- LEFT PANEL -->
+  <aside class="panel">
+    <h3>Quick Actions</h3>
+    <div style="margin-bottom:20px">
+      <button class="btn primary" id="btnAddLeft">+ Add New Employee</button>
+    </div>
+
+    <h3>Payroll Overview</h3>
+    <div class="stat">
+      <div class="stat-item">
+        <div class="stat-num" id="statCount">0</div>
+        <div class="stat-label">Employees</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num" id="statPayroll">$0</div>
+        <div class="stat-label">Monthly Payroll</div>
+      </div>
+    </div>
+
+    <h3 style="margin-top:24px">Leave Approvals</h3>
+    <div id="leaveList"></div>
+  </aside>
+
+  <!-- MAIN TABLE -->
+  <section class="main-grid">
+    <div style="display:flex;gap:12px;align-items:center">
+      <select id="filterStatus">
+        <option value="all">All Status</option>
+        <option value="1">Active</option>
+        <option value="0">Inactive</option>
+      </select>
+      <select id="filterRole">
+        <option value="all">All Roles</option>
+      </select>
+    </div>
+
+    <div class="table-container">
+      <table id="empTable">
+        <thead>
+          <tr>
+            <th>Photo</th>
+            <th>Name</th>
+            <th>ID</th>
+            <th>Role</th>
+            <th>Dept</th>
+            <th>Salary</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<!-- ADD/EDIT MODAL -->
+<div class="modal-backdrop" id="backdrop">
+  <div class="modal">
+    <h3 id="modalTitle">Add Employee</h3>
+    <form id="empForm">
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="name">Full name</label>
+          <input id="name" name="name" required>
+        </div>
+        <div class="form-field">
+          <label for="employeeId">Employee ID</label>
+          <input id="employeeId" name="employeeId" required>
+        </div>
+        <div class="form-field">
+          <label for="emailInput">Email</label>
+          <input id="emailInput" name="email" type="email">
+        </div>
+        <div class="form-field">
+          <label for="phoneInput">Phone</label>
+          <input id="phoneInput" name="phone">
+        </div>
+        <div class="form-field">
+          <label for="department">Department</label>
+          <input id="department" name="department">
+        </div>
+        <div class="form-field">
+          <label for="designation">Designation</label>
+          <input id="designation" name="designation">
+        </div>
+        <div class="form-field">
+          <label for="roleInput">Role</label>
+          <select id="roleInput" name="role">
+            <option>HR</option>
+            <option>Employee</option>
+            <option>Manager</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="salary">Monthly salary (USD)</label>
+          <input id="salary" name="salary" type="number" min="0" step="0.01">
+        </div>
+        <div class="form-field">
+          <label for="profileUpload">Photo</label>
+          <input id="profileUpload" type="file" accept="image/*">
+          <img id="profilePreview" style="height:60px;border-radius:6px;display:block;margin-top:6px;border:2px solid var(--stroke)" alt="Preview"/>
+        </div>
+      </div>
+      <div style="margin-top:12px;display:flex;gap:12px;align-items:center">
+        <label style="font-size:13px;color:var(--muted)">
+          <input type="checkbox" id="activeInput" checked> Active
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="btnCancel" class="btn ghost">Cancel</button>
+        <button type="submit" id="btnSave" class="btn primary">Save Employee</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- VIEW MODAL -->
+<div class="modal-backdrop hidden" id="viewBackdrop">
+  <div class="modal">
+    <h3>Employee Details</h3>
+    <div id="viewBody" style="line-height:1.6"></div>
+    <div class="modal-footer">
+      <button id="viewClose" class="btn ghost">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- EMAIL PREVIEW MODAL -->
+<div class="modal-backdrop hidden" id="emailBackdrop">
+  <div class="modal">
+    <h3 id="emailTitle">Leave Email Preview</h3>
+    <div id="emailBody" style="white-space:pre-wrap;line-height:1.5;margin-top:12px;padding:16px;background:#1e293b;border:2px solid var(--stroke);border-radius:0"></div>
+    <div class="modal-footer">
+      <button id="emailSend" class="btn primary">Send (simulated)</button>
+      <button id="emailClose" class="btn ghost">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Full HR Dashboard functionality
+  const STORAGE_KEY = 'fluxhr_employees_v1';
+  const LEAVE_KEY = 'fluxhr_leaves_v1';
+
+  const demoEmployees = [
+    {id:1, employeeId:'E1001', name:'Alice Johnson', email:'alice@flux.com', phone:'+1 555 0100', department:'Operations', designation:'HR Lead', role:'HR', salary:5000, active:1, profile:''},
+    {id:2, employeeId:'E1002', name:'Bob Smith', email:'bob@flux.com', phone:'+1 555 0101', department:'Engineering', designation:'Senior Developer', role:'Employee', salary:6500, active:1, profile:''},
+    {id:3, employeeId:'E1003', name:'Carol Davis', email:'carol@flux.com', phone:'+1 555 0102', department:'Marketing', designation:'Marketing Manager', role:'Manager', salary:7200, active:1, profile:''},
+    {id:4, employeeId:'E1004', name:'David Wilson', email:'david@flux.com', phone:'+1 555 0103', department:'Sales', designation:'Sales Executive', role:'Employee', salary:4500, active:0, profile:''},
+    {id:5, employeeId:'E1005', name:'Eva Brown', email:'eva@flux.com', phone:'+1 555 0104', department:'HR', designation:'HR Coordinator', role:'HR', salary:4200, active:1, profile:''}
+  ];
+
+  const demoLeaves = [
+    {id:1, employeeId:'E1002', employeeName:'Bob Smith', type:'Vacation', dates:'Jan 10-12, 2026', reason:'Family trip', status:'pending'},
+    {id:2, employeeId:'E1005', employeeName:'Eva Brown', type:'Sick', dates:'Jan 5-6, 2026', reason:'Flu recovery', status:'approved'},
+    {id:3, employeeId:'E1003', employeeName:'Carol Davis', type:'Personal', dates:'Jan 15, 2026', reason:'Family matter', status:'pending'}
+  ];
+
+  let employees = JSON.parse(localStorage.getItem(STORAGE_KEY)) || demoEmployees;
+  let leaves = JSON.parse(localStorage.getItem(LEAVE_KEY)) || demoLeaves;
+  let editingId = null;
+  let nextId = Math.max(...employees.map(e => e.id), 0) + 1;
+
+  // Utils
+  function saveData() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(employees));
+    localStorage.setItem(LEAVE_KEY, JSON.stringify(leaves));
+  }
+
+  function formatCurrency(amount) {
+    return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
+  }
+
+  function getStatusBadge(status) {
+    const classes = status ? 'status-approved' : 'status-pending';
+    return `<span class="status-badge ${classes}">${status ? 'Active' : 'Inactive'}</span>`;
+  }
+
+  // Render functions
+  function renderStats() {
+    const activeCount = employees.filter(e => e.active).length;
+    const totalPayroll = employees.filter(e => e.active).reduce((sum, e) => sum + e.salary, 0);
+    
+    document.getElementById('statCount').textContent = activeCount;
+    document.getElementById('statPayroll').textContent = formatCurrency(totalPayroll);
+  }
+
+  function renderLeaves() {
+    const leaveList = document.getElementById('leaveList');
+    leaveList.innerHTML = leaves
+      .filter(l => l.status === 'pending')
+      .map(leave => `
+        <div class="leave-item">
+          <div class="leave-title">${leave.employeeName}</div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:8px">${leave.type} - ${leave.dates}</div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:8px">${leave.reason}</div>
+          <div class="leave-actions">
+            <button class="btn small primary" onclick="approveLeave(${leave.id})">Approve</button>
+            <button class="btn small danger" onclick="rejectLeave(${leave.id})">Reject</button>
+          </div>
+        </div>
+      `).join('') || '<div style="text-align:center;color:var(--muted);padding:20px">No pending leaves</div>';
+  }
+
+  function renderTable(data = employees) {
+    const tbody = document.querySelector('#empTable tbody');
+    tbody.innerHTML = data.map(emp => `
+      <tr>
+        <td class="avatar-cell">
+          ${emp.profile ? `<img src="${emp.profile}" alt="${emp.name}">` : 
+            `<div style="width:48px;height:48px;background:#1e293b;border-radius:6px;border:2px solid var(--stroke);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--muted)">${emp.name.charAt(0)}</div>`}
+        </td>
+        <td><strong>${emp.name}</strong></td>
+        <td>${emp.employeeId}</td>
+        <td><span style="color:#60a5fa">${emp.role}</span></td>
+        <td>${emp.department || '-'}</td>
+        <td class="salary-cell">${formatCurrency(emp.salary)}</td>
+        <td>${getStatusBadge(emp.active)}</td>
+        <td>
+          <button class="btn small" onclick="viewEmployee(${emp.id})">View</button>
+          <button class="btn small" onclick="editEmployee(${emp.id})">Edit</button>
+          <button class="btn small danger" onclick="deleteEmployee(${emp.id})">Delete</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function renderFilters() {
+    const roleSelect = document.getElementById('filterRole');
+    const roles = [...new Set(employees.map(e => e.role))];
+    roleSelect.innerHTML = '<option value="all">All Roles</option>' + 
+      roles.map(role => `<option value="${role}">${role}</option>`).join('');
+  }
+
+  // Modal functions
+  function showModal() {
+    document.getElementById('backdrop').style.display = 'flex';
+  }
+
+  function hideModal() {
+    document.getElementById('backdrop').style.display = 'none';
+    document.getElementById('empForm').reset();
+    editingId = null;
+    document.getElementById('modalTitle').textContent = 'Add Employee';
+    document.getElementById('profilePreview').style.display = 'block';
+    document.getElementById('profilePreview').src = '';
+  }
+
+  function showViewModal() {
+    document.getElementById('viewBackdrop').style.display = 'flex';
+  }
+
+  function hideViewModal() {
+    document.getElementById('viewBackdrop').style.display = 'none';
+  }
+
+  // Employee CRUD
+  window.editEmployee = function(id) {
+    const emp = employees.find(e => e.id === id);
+    if (!emp) return;
+
+    editingId = id;
+    document.getElementById('modalTitle').textContent = 'Edit Employee';
+    document.getElementById('name').value = emp.name;
+    document.getElementById('employeeId').value = emp.employeeId;
+    document.getElementById('emailInput').value = emp.email || '';
+    document.getElementById('phoneInput').value = emp.phone || '';
+    document.getElementById('department').value = emp.department || '';
+    document.getElementById('designation').value = emp.designation || '';
+    document.getElementById('roleInput').value = emp.role;
+    document.getElementById('salary').value = emp.salary;
+    document.getElementById('activeInput').checked = emp.active;
+    
+    if (emp.profile) {
+      document.getElementById('profilePreview').src = emp.profile;
+    }
+    
+    showModal();
+  };
+
+  window.viewEmployee = function(id) {
+    const emp = employees.find(e => e.id === id);
+    if (!emp) return;
+
+    document.getElementById('viewBody').innerHTML = `
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px">
+        <div>
+          <h4 style="margin:0 0 12px 0;color:var(--muted)">Personal Info</h4>
+          <p><strong>Name:</strong> ${emp.name}</p>
+          <p><strong>ID:</strong> ${emp.employeeId}</p>
+          <p><strong>Email:</strong> ${emp.email || 'N/A'}</p>
+          <p><strong>Phone:</strong> ${emp.phone || 'N/A'}</p>
+        </div>
+        <div>
+          <h4 style="margin:0 0 12px 0;color:var(--muted)">Work Info</h4>
+          <p><strong>Role:</strong> ${emp.role}</p>
+          <p><strong>Department:</strong> ${emp.department || 'N/A'}</p>
+          <p><strong>Designation:</strong> ${emp.designation || 'N/A'}</p>
+          <p><strong>Salary:</strong> ${formatCurrency(emp.salary)}</p>
+          <p><strong>Status:</strong> ${emp.active ? 'Active' : 'Inactive'}</p>
+        </div>
+      </div>
+    `;
+    showViewModal();
+  };
+
+  window.deleteEmployee = function(id) {
+    if (confirm('Delete this employee? This action cannot be undone.')) {
+      employees = employees.filter(e => e.id !== id);
+      saveData();
+      renderAll();
+    }
+  };
+
+  // Form handling
+  document.getElementById('empForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = {
+      id: editingId || nextId++,
+      employeeId: document.getElementById('employeeId').value,
+      name: document.getElementById('name').value,
+      email: document.getElementById('emailInput').value,
+      phone: document.getElementById('phoneInput').value,
+      department: document.getElementById('department').value,
+      designation: document.getElementById('designation').value,
+      role: document.getElementById('roleInput').value,
+      salary: parseFloat(document.getElementById('salary').value),
+      active: document.getElementById('activeInput').checked,
+      profile: document.getElementById('profilePreview').src || ''
+    };
+
+    if (editingId) {
+      const index = employees.findIndex(e => e.id === editingId);
+      employees[index] = formData;
+    } else {
+      employees.push(formData);
+    }
+
+    saveData();
+    hideModal();
+    renderAll();
+  });
+
+  // File upload preview
+  document.getElementById('profileUpload').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        document.getElementById('profilePreview').src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+  });
+
+  // Leave management
+  window.approveLeave = function(id) {
+    const leave = leaves.find(l => l.id === id);
+    if (leave) {
+      leave.status = 'approved';
+      saveData();
+      renderLeaves();
+      
+      // Show email preview
+      document.getElementById('emailTitle').textContent = 'Leave Approved - Email Preview';
+      document.getElementById('emailBody').textContent = `
+Dear ${leave.employeeName},
+
+Your ${leave.type.toLowerCase()} leave request for ${leave.dates} has been APPROVED.
+
+Reason: ${leave.reason}
+
+Best regards,
+HR Team
+FluxHR
+      `;
+      document.getElementById('emailBackdrop').style.display = 'flex';
+    }
+  };
+
+  window.rejectLeave = function(id) {
+    const leave = leaves.find(l => l.id === id);
+    if (leave) {
+      leave.status = 'rejected';
+      saveData();
+      renderLeaves();
+    }
+  };
+
+  // Search and filter
+  function applyFilters() {
+    const searchTerm = document.getElementById('search').value.toLowerCase();
+    const statusFilter = document.getElementById('filterStatus').value;
+    const roleFilter = document.getElementById('filterRole').value;
+
+    let filtered = employees.filter(emp => {
+      const matchesSearch = !searchTerm || 
+        emp.name.toLowerCase().includes(searchTerm) ||
+        emp.employeeId.toLowerCase().includes(searchTerm) ||
+        (emp.email && emp.email.toLowerCase().includes(searchTerm));
+      
+      const matchesStatus = statusFilter === 'all' || emp.active == (statusFilter === '1');
+      const matchesRole = roleFilter === 'all' || emp.role === roleFilter;
+      
+      return matchesSearch && matchesStatus && matchesRole;
+    });
+
+    renderTable(filtered);
+  }
+
+  // CSV Export/Import
+  document.getElementById('exportCsv').addEventListener('click', function() {
+    const headers = ['ID', 'Employee ID', 'Name', 'Email', 'Phone', 'Department', 'Designation', 'Role', 'Salary', 'Active'];
+    const csv = [
+      headers.join(','),
+      ...employees.map(emp => [
+        emp.id, emp.employeeId, emp.name, emp.email || '', emp.phone || '',
+        emp.department || '', emp.designation || '', emp.role, emp.salary, emp.active
+      ].map(v => `"${v}"`).join(','))
+    ].join('\n');
+    
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'fluxhr_employees.csv';
+    a.click();
+  });
+
+  document.getElementById('importBtn').addEventListener('click', function() {
+    document.getElementById('importCsv').click();
+  });
+
+  document.getElementById('importCsv').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const text = e.target.result;
+        const rows = text.split('\n').map(row => row.split(',').map(cell => cell.replace(/"/g, '')));
+        const headers = rows[0];
+        
+        const newEmployees = rows.slice(1).map((row, index) => {
+          const emp = {};
+          headers.forEach((header, i) => {
+            if (header === 'Active') emp[header.toLowerCase()] = row[i] === '1' || row[i].toLowerCase() === 'true';
+            else if (header === 'Salary' || header === 'id') emp[header.toLowerCase()] = parseFloat(row[i]) || 0;
+            else emp[header.toLowerCase()] = row[i];
+          });
+          emp.id = emp.id || nextId++;
+          return emp;
+        });
+
+        employees = [...employees, ...newEmployees];
+        saveData();
+        renderAll();
+        e.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+  });
+
+  // Event listeners
+  document.getElementById('btnAdd').onclick = () => {
+    hideModal();
+    setTimeout(showModal, 100);
+  };
+
+  document.getElementById('btnAddLeft').onclick = document.getElementById('btnAdd').onclick;
+
+  document.getElementById('btnCancel').onclick = hideModal;
+  document.getElementById('viewClose').onclick = hideViewModal;
+  document.getElementById('emailClose').onclick = () => document.getElementById('emailBackdrop').style.display = 'none';
+  document.getElementById('emailSend').onclick = () => {
+    alert('Email sent successfully! (simulated)');
+    document.getElementById('emailBackdrop').style.display = 'none';
+  };
+
+  ['search', 'filterStatus', 'filterRole'].forEach(id => {
+    document.getElementById(id).addEventListener('input', applyFilters);
+  });
+
+  // Main render
+  function renderAll() {
+    renderStats();
+    renderLeaves();
+    renderFilters();
+    applyFilters();
+  }
+
+  // Initialize
+  renderAll();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Employee Dashboard — FluxHR</title>
+  <style>
+    :root{--bg:#f6f8fb;--card:#ffffff;--accent:#2463eb;--muted:#6b7280;--success:#16a34a;--danger:#dc2626}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,'Helvetica Neue',Arial;background:var(--bg);color:#0b1220}
+    header{padding:18px 22px;background:linear-gradient(180deg,#fff,#f8fbff);border-bottom:1px solid #e6eefc;display:flex;align-items:center;justify-content:space-between}
+    header h1{margin:0;font-size:18px}
+    .wrap{max-width:1100px;margin:20px auto;padding:0 18px;display:grid;grid-template-columns:300px 1fr;gap:20px}
+
+    .card{background:var(--card);border-radius:10px;padding:16px;box-shadow:0 8px 24px rgba(12,24,64,0.06)}
+    .profile-pic{height:84px;width:84px;border-radius:10px;object-fit:cover;border:1px solid #eef2ff}
+    .muted{color:var(--muted);font-size:13px}
+    .btn{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;border:0;background:linear-gradient(90deg,var(--accent),#1e40af);color:#fff;cursor:pointer}
+    .btn.ghost{background:#fff;color:#0b1220;border:1px solid #e6e9f2}
+    .tabs{display:flex;gap:8px;margin-bottom:12px}
+    .tab{padding:8px 10px;border-radius:8px;background:transparent;border:1px solid transparent;cursor:pointer}
+    .tab.active{background:linear-gradient(90deg,#eef5ff,#fff);border-color:#e6eefc}
+
+    .section{display:block}
+    .field{margin-bottom:10px}
+    .field label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+    .field input,.field select,.field textarea{width:100%;padding:10px;border-radius:8px;border:1px solid #e6e9f2}
+
+    .att-history{max-height:220px;overflow:auto}
+    .notif{padding:10px;border-radius:8px;background:#fbfdff;margin-bottom:8px;border:1px solid #eef2ff}
+    .status-badge{display:inline-block;margin-left:8px;font-size:13px}
+    .status-badge.pending{color:var(--muted)}
+    .status-badge.approved{color:var(--success);font-weight:700}
+    .status-badge.rejected{color:var(--danger);font-weight:700}
+    #toastContainer{position:fixed;right:18px;bottom:18px;z-index:9999;display:flex;flex-direction:column-reverse;align-items:flex-end;gap:8px}
+
+    .small{font-size:13px;color:var(--muted)}
+
+    @media (max-width:900px){.wrap{grid-template-columns:1fr} .tabs{flex-wrap:wrap}}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>FluxHR — Employee Dashboard</h1>
+    <div>
+      <select id="switchUser" class="muted" style="margin-right:12px"></select>
+      <button id="logoutBtn" class="btn ghost">Logout</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <aside>
+      <div class="card" id="profileCard">
+        <div style="display:flex;gap:12px;align-items:center">
+          <img id="empPic" class="profile-pic" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='84' height='84'><rect width='84' height='84' fill='%23f1f5f9'/></svg>" alt="profile">
+          <div>
+            <div id="empName" style="font-weight:800">—</div>
+            <div id="empRole" class="muted">—</div>
+            <div id="empId" class="muted" style="margin-top:6px">ID: —</div>
+          </div>
+        </div>
+        <div style="margin-top:12px">
+          <button id="editProfileBtn" class="btn" style="width:100%">Edit Profile</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <h4 style="margin:0 0 8px">Company Notifications</h4>
+        <div id="notifications"></div>
+      </div>
+    </aside>
+
+    <section>
+      <div class="card">
+        <div class="tabs" id="mainTabs">
+          <div class="tab active" data-tab="profile">Profile</div>
+          <div class="tab" data-tab="attendance">Attendance <a href="attendence.html" style="margin-left:10px;font-size:12px;color:var(--muted);text-decoration:underline">Open page</a></div>
+          <div class="tab" data-tab="leave">Leave <a href="leave_emp.html" style="margin-left:10px;font-size:12px;color:var(--muted);text-decoration:underline">Open page</a></div>
+          <div class="tab" data-tab="payroll">Payroll <a href="payroll.html" style="margin-left:10px;font-size:12px;color:var(--muted);text-decoration:underline">Open page</a></div>
+        </div>
+
+        <div id="tabContent">
+          <!-- Profile -->
+          <div class="section" id="profileTab">
+            <div class="field"><label>Name</label><input id="p_name"></div>
+            <div class="field"><label>Email</label><input id="p_email" type="email"></div>
+            <div class="field"><label>Phone</label><input id="p_phone"></div>
+            <div class="field"><label>Department</label><input id="p_dept"></div>
+            <div class="field"><label>Designation</label><input id="p_designation"></div>
+            <div class="field"><label>Photo</label><input id="p_photo" type="file" accept="image/*"><img id="p_preview" style="height:80px;width:80px;border-radius:8px;display:block;margin-top:8px"/></div>
+            <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px"><button id="saveProfile" class="btn">Save</button></div>
+          </div>
+
+          <!-- Attendance -->
+          <div class="section hidden" id="attendanceTab">
+            <div style="display:flex;gap:8px;margin-bottom:12px">
+              <button id="checkIn" class="btn">Check In</button>
+              <button id="checkOut" class="btn ghost">Check Out</button>
+            </div>
+            <div>
+              <div class="small" style="margin-bottom:8px">Today's status: <span id="todayStatus">—</span></div>
+              <div class="att-history" id="attHistory"></div>
+            </div>
+          </div>
+
+          <!-- Leave -->
+          <div class="section hidden" id="leaveTab">
+            <form id="leaveForm">
+              <div class="field"><label>Days</label><input id="leaveDays" type="number" min="1" value="1"></div>
+              <div class="field"><label>Reason</label><textarea id="leaveReason"></textarea></div>
+              <div style="display:flex;gap:8px;justify-content:flex-end"><button type="submit" class="btn">Send Request</button></div>
+            </form>
+            <div style="margin-top:12px">
+              <h4 style="margin:0 0 8px">Your Leave Requests</h4>
+              <div id="myLeaves"></div>
+            </div>
+          </div>
+
+          <!-- Payroll -->
+          <div class="section hidden" id="payrollTab">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+              <div>
+                <div class="small">Monthly Salary</div>
+                <div id="salaryAmt" style="font-weight:800;font-size:20px">$0.00</div>
+              </div>
+              <div>
+                <button id="viewPayslip" class="btn ghost">View Payslip</button>
+              </div>
+            </div>
+            <div id="payslipArea" style="display:none;background:#fbfdff;padding:12px;border-radius:8px;border:1px solid #eef2ff">
+              <div class="small">Latest payslip</div>
+              <pre id="payslipText" style="white-space:pre-wrap"></pre>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Email preview modal for leave requests / notifications -->
+  <div class="modal-backdrop hidden" id="emailBackdrop">
+    <div class="modal" role="dialog" aria-modal="true">
+      <h3 id="emailTitle">Leave Request Preview</h3>
+      <div id="emailBody" style="white-space:pre-wrap;line-height:1.5;margin-top:8px"></div>
+      <div style="margin-top:12px;text-align:right">
+        <button id="emailSend" class="btn primary">Send (simulate)</button>
+        <button id="emailClose" class="btn ghost">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer"></div>
+
+  <script>
+    const STORAGE_KEY = 'fluxhr_employees_v1';
+    const LEAVE_KEY = 'fluxhr_leaves_v1';
+    const ATT_KEY = 'fluxhr_attendance_v1';
+    const NOTIF_KEY = 'fluxhr_notifications_v1';
+
+    const switchUser = document.getElementById('switchUser');
+    const logoutBtn = document.getElementById('logoutBtn');
+
+    let employees = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    let leaves = JSON.parse(localStorage.getItem(LEAVE_KEY) || '[]');
+    let att = JSON.parse(localStorage.getItem(ATT_KEY) || '{}');
+    let notifs = JSON.parse(localStorage.getItem(NOTIF_KEY) || '[]');
+    let pendingLeave = null;
+
+    // seed sample notifications
+    if(notifs.length===0){
+      notifs = [{id:1,title:'Office closed on Friday',body:'Due to maintenance the office will be closed this Friday.',date:new Date().toISOString(),read:false},{id:2,title:'Payroll processed',body:'January payroll has been processed and will reflect in your account.',date:new Date().toISOString(),read:false}];
+      localStorage.setItem(NOTIF_KEY,JSON.stringify(notifs));
+    }
+
+    function populateUserSwitcher(){
+      const opts = employees.map(e=>`<option value="${e.id}">${e.name} (${e.employeeId})</option>`).join('');
+      switchUser.innerHTML = '<option value="">-- Select employee --</option>'+opts;
+      // try to preselect first
+      if(!switchUser.value && employees.length) switchUser.value = employees[0].id;
+      loadCurrentUser();
+    }
+
+    let currentUserId = null;
+    function loadCurrentUser(){
+      currentUserId = Number(switchUser.value) || null; if(!currentUserId) return;
+      const emp = employees.find(x=>x.id===currentUserId); if(!emp) return;
+      document.getElementById('empName').textContent = emp.name;
+      document.getElementById('empRole').textContent = emp.role || '';
+      document.getElementById('empId').textContent = 'ID: ' + emp.employeeId;
+      document.getElementById('empPic').src = emp.profile || '';
+
+      // fill profile form
+      document.getElementById('p_name').value = emp.name || '';
+      document.getElementById('p_email').value = emp.email || '';
+      document.getElementById('p_phone').value = emp.phone || '';
+      document.getElementById('p_dept').value = emp.department || '';
+      document.getElementById('p_designation').value = emp.designation || '';
+      document.getElementById('p_preview').src = emp.profile || '';
+
+      // payroll
+      document.getElementById('salaryAmt').textContent = '$' + (Number(emp.salary||0).toFixed(2));
+
+      renderNotifications();
+      renderAttendance();
+      renderMyLeaves();
+    }
+
+    switchUser.addEventListener('change', ()=>{ loadCurrentUser(); });
+
+    // Tabs
+    document.getElementById('mainTabs').addEventListener('click', (e)=>{
+      const t = e.target.closest('.tab'); if(!t) return; document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active')); t.classList.add('active');
+      const tabName = t.dataset.tab; document.querySelectorAll('.section').forEach(s=>s.classList.add('hidden'));
+      document.getElementById(tabName+'Tab').classList.remove('hidden');
+    });
+
+    // Profile save
+    document.getElementById('saveProfile').addEventListener('click', ()=>{
+      if(!currentUserId){ showToast('Select an employee first'); return; }
+      const emp = employees.find(x=>x.id===currentUserId);
+      emp.name = document.getElementById('p_name').value.trim();
+      emp.email = document.getElementById('p_email').value.trim();
+      emp.phone = document.getElementById('p_phone').value.trim();
+      emp.department = document.getElementById('p_dept').value.trim();
+      emp.designation = document.getElementById('p_designation').value.trim();
+      if(document.getElementById('p_photo').files[0]){
+        const r = new FileReader(); r.onload = (ev)=>{ emp.profile = ev.target.result; localStorage.setItem(STORAGE_KEY, JSON.stringify(employees)); loadCurrentUser(); showToast('Profile saved'); }; r.readAsDataURL(document.getElementById('p_photo').files[0]);
+      } else { localStorage.setItem(STORAGE_KEY, JSON.stringify(employees)); loadCurrentUser(); showToast('Profile saved'); }
+    });
+
+    // Edit profile quick
+    document.getElementById('editProfileBtn').addEventListener('click', ()=>{ document.querySelector('.tab[data-tab="profile"]').click(); });
+
+    // Attendance
+    function renderAttendance(){
+      if(!currentUserId) return;
+      const today = new Date().toISOString().slice(0,10);
+      const records = att[currentUserId] || [];
+      const todayRec = records.filter(r=>r.date === today);
+      const statusElem = document.getElementById('todayStatus');
+      if(todayRec.some(r=>r.action==='checkin') && !todayRec.some(r=>r.action==='checkout')) statusElem.textContent = 'Checked in';
+      else if(todayRec.some(r=>r.action==='checkout')) statusElem.textContent = 'Checked out';
+      else statusElem.textContent = 'Not checked in';
+
+      const hist = (records.slice().reverse().map(r=>`<div style="padding:8px;border-radius:8px;background:#fff;margin-bottom:6px;border:1px solid #eef2ff"><div style="font-weight:700">${r.action.toUpperCase()}</div><div class="small">${r.date} ${r.time}</div></div>`)).join('');
+      document.getElementById('attHistory').innerHTML = hist || '<div class="small">No attendance records</div>';
+    }
+
+    document.getElementById('checkIn').addEventListener('click', ()=>{
+      if(!currentUserId){ showToast('Select employee'); return; }
+      const dt = new Date(); const d = dt.toISOString().slice(0,10); const t = dt.toLocaleTimeString();
+      att[currentUserId] = att[currentUserId] || [];
+      att[currentUserId].push({date:d,time:t,action:'checkin'});
+      localStorage.setItem(ATT_KEY, JSON.stringify(att)); renderAttendance(); showToast('Checked in at '+t);
+    });
+    document.getElementById('checkOut').addEventListener('click', ()=>{
+      if(!currentUserId){ showToast('Select employee'); return; }
+      const dt = new Date(); const d = dt.toISOString().slice(0,10); const t = dt.toLocaleTimeString();
+      att[currentUserId] = att[currentUserId] || [];
+      att[currentUserId].push({date:d,time:t,action:'checkout'});
+      localStorage.setItem(ATT_KEY, JSON.stringify(att)); renderAttendance(); showToast('Checked out at '+t);
+    });
+
+    // Leave request
+    document.getElementById('leaveForm').addEventListener('submit', (ev)=>{
+      ev.preventDefault();
+      if(!currentUserId){ showToast('Select employee'); return; }
+      const days = Number(document.getElementById('leaveDays').value)||1;
+      const reason = document.getElementById('leaveReason').value.trim();
+      if(!reason){ showToast('Please enter reason'); return; }
+      const emp = employees.find(x=>x.id===currentUserId);
+      pendingLeave = {id:null, empId:currentUserId, name:emp.name, days, reason, status:'pending', requestedAt:new Date().toISOString()};
+      showEmailPreviewForLeave(pendingLeave);
+    });
+
+    function renderMyLeaves(){
+      if(!currentUserId){ document.getElementById('myLeaves').innerHTML = '<div class="small">Select employee to see leaves</div>'; return; }
+      const mine = leaves.filter(l=>l.empId===currentUserId).slice().reverse();
+      if(mine.length===0){ document.getElementById('myLeaves').innerHTML = '<div class="small">No leave requests</div>'; return; }
+      const html = mine.map(l=>{
+        const badge = `<span class="status-badge ${l.status}">${l.status}</span>`;
+        const actions = l.status==='pending' ? `<button class="btn ghost small" data-id="c${l.id}">Cancel</button>` : `<button class="btn small" data-id="v${l.id}" data-action="view">View</button>`;
+        return `<div style="padding:8px;border-radius:8px;background:#fff;margin-bottom:8px;border:1px solid #eef2ff"><div style="font-weight:700">${l.days} day(s) — ${badge}</div><div class="small">${l.reason}</div><div style="margin-top:6px">${actions}</div></div>`;
+      }).join('');
+      document.getElementById('myLeaves').innerHTML = html;
+      // cancel handlers
+      document.querySelectorAll('#myLeaves button[data-id^="c"]').forEach(b=>b.addEventListener('click', ev=>{ const id = Number(ev.currentTarget.dataset.id.slice(1)); const idx = leaves.findIndex(x=>x.id===id); if(idx!==-1){ leaves.splice(idx,1); localStorage.setItem(LEAVE_KEY, JSON.stringify(leaves)); renderMyLeaves(); showToast('Cancelled'); } }));
+      // view handlers
+      document.querySelectorAll('#myLeaves button[data-action]').forEach(b=>b.addEventListener('click', ev=>{ const id = Number(ev.currentTarget.dataset.id.slice(1)); const l = leaves.find(x=>x.id===id); if(!l) return; showEmailPreviewForLeave(l); }));
+    }
+
+    // Payroll
+    document.getElementById('viewPayslip').addEventListener('click', ()=>{
+      if(!currentUserId){ showToast('Select employee'); return; } const emp = employees.find(x=>x.id===currentUserId);
+      const text = `Payslip for ${emp.name}\nEmployee ID: ${emp.employeeId}\nSalary: $${Number(emp.salary||0).toFixed(2)}\nDate: ${new Date().toISOString().slice(0,10)}`;
+      document.getElementById('payslipText').textContent = text; document.getElementById('payslipArea').style.display='block';
+    });
+
+    // Notifications
+    function renderNotifications(){
+      if(!notifs || notifs.length===0){ document.getElementById('notifications').innerHTML = '<div class="small">No notifications</div>'; return; }
+      const header = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><div class="small">Recent</div><button id="markAllRead" class="btn ghost small">Mark all read</button></div>';
+      const html = header + notifs.map(n=>`<div class="notif"><div style="display:flex;justify-content:space-between;align-items:center"><div><div style="font-weight:700">${n.title}${n.read? '': ' • <span style="color:#f59e0b;font-weight:700">New</span>'}</div><div class="small">${new Date(n.date).toLocaleString()}</div></div><div><button class="btn ghost small" data-id="${n.id}" data-action="view">View</button> <button class="btn ghost small" data-id="${n.id}" data-action="dismiss">Dismiss</button></div></div><div style="margin-top:8px">${n.body}</div></div>`).join('');
+      document.getElementById('notifications').innerHTML = html;
+      document.getElementById('markAllRead').addEventListener('click', ()=>{ notifs.forEach(x=>x.read=true); localStorage.setItem(NOTIF_KEY, JSON.stringify(notifs)); renderNotifications(); });
+      document.querySelectorAll('#notifications button[data-action]').forEach(b=> b.addEventListener('click', (ev)=>{ const id = Number(ev.currentTarget.dataset.id); const action = ev.currentTarget.dataset.action; const idx = notifs.findIndex(n=>n.id===id); if(idx===-1) return; if(action==='dismiss'){ notifs.splice(idx,1); localStorage.setItem(NOTIF_KEY, JSON.stringify(notifs)); renderNotifications(); } else if(action==='view'){ notifs[idx].read=true; localStorage.setItem(NOTIF_KEY, JSON.stringify(notifs)); showNotificationDetail(notifs[idx]); } })); }
+
+    // Logout (simulate)
+    logoutBtn.addEventListener('click', ()=>{ switchUser.value = ''; currentUserId = null; document.getElementById('empName').textContent='—'; document.getElementById('empRole').textContent='—'; document.getElementById('empId').textContent='ID: —'; showToast('Logged out'); });
+
+    // profile picture preview
+    document.getElementById('p_photo').addEventListener('change', (ev)=>{ const f = ev.target.files[0]; if(!f) return; const r = new FileReader(); r.onload=(e)=>{ document.getElementById('p_preview').src = e.target.result; }; r.readAsDataURL(f); });
+
+    // Helper: lightweight toast
+    function showToast(msg, timeout=3000){ const c = document.getElementById('toastContainer'); if(!c) return; const el = document.createElement('div'); el.textContent = msg; el.style.background = '#0b1220'; el.style.color = '#fff'; el.style.padding = '10px 14px'; el.style.borderRadius = '8px'; el.style.boxShadow = '0 8px 20px rgba(2,6,23,0.3)'; el.style.maxWidth = '320px'; el.style.fontSize = '14px'; el.style.opacity = '1'; c.appendChild(el); setTimeout(()=>{ el.style.transition='opacity 300ms'; el.style.opacity='0'; setTimeout(()=>el.remove(),300); }, timeout); }
+
+    // Email preview & sending for leaves
+    function showEmailPreviewForLeave(leave){
+      const subj = `Leave Request — ${leave.name}`;
+      const body = `Hi HR,\n\nI would like to request ${leave.days} day(s) leave.\nReason: ${leave.reason}\n\nRequested by: ${leave.name} (ID: ${leave.empId})\nDate: ${new Date(leave.requestedAt).toLocaleString()}\n\nRegards,\n${leave.name}`;
+      document.getElementById('emailTitle').textContent = subj;
+      document.getElementById('emailBody').textContent = body;
+      document.getElementById('emailBackdrop').classList.remove('hidden');
+    }
+
+    document.getElementById('emailClose').addEventListener('click', ()=>{ document.getElementById('emailBackdrop').classList.add('hidden'); pendingLeave = null; });
+    document.getElementById('emailSend').addEventListener('click', ()=>{
+      if(!pendingLeave){ document.getElementById('emailBackdrop').classList.add('hidden'); return; }
+      const nid = leaves.length?Math.max(...leaves.map(l=>l.id))+1:1; pendingLeave.id = nid;
+      leaves.push(pendingLeave); localStorage.setItem(LEAVE_KEY, JSON.stringify(leaves)); addNotification('Leave request sent', `Your request for ${pendingLeave.days} day(s) was sent and is pending approval.`);
+      pendingLeave = null; renderMyLeaves(); renderNotifications(); document.getElementById('emailBackdrop').classList.add('hidden'); document.getElementById('leaveForm').reset(); showToast('Leave request sent');
+    });
+
+    // notification modal view helper
+    function showNotificationDetail(n){ document.getElementById('emailTitle').textContent = n.title; document.getElementById('emailBody').textContent = `${n.body}\n\nDate: ${new Date(n.date).toLocaleString()}`; document.getElementById('emailBackdrop').classList.remove('hidden'); }
+
+    function addNotification(title, body){ const nid = notifs.length?Math.max(...notifs.map(x=>x.id))+1:1; notifs.unshift({id:nid,title,body,date:new Date().toISOString(),read:false}); localStorage.setItem(NOTIF_KEY, JSON.stringify(notifs)); }
+
+    // init
+    if(!employees || employees.length===0){ // seed from main demo if any
+      employees = [{id:1,employeeId:'E1001',name:'Alice Johnson',email:'alice@flux.com',phone:'+1 555 0100',department:'Operations',designation:'HR Lead',role:'HR',salary:5000,active:1,profile:''},{id:2,employeeId:'E1002',name:'Bob Smith',email:'bob@flux.com',phone:'+1 555 0101',department:'Engineering',designation:'Software Eng',role:'Employee',salary:6000,active:1,profile:''}]; localStorage.setItem(STORAGE_KEY,JSON.stringify(employees)); }
+    localStorage.setItem(LEAVE_KEY, JSON.stringify(leaves)); localStorage.setItem(ATT_KEY, JSON.stringify(att));
+
+    populateUserSwitcher();
+
+    // init
+    if(!employees || employees.length===0){ // seed from main demo if any
+      employees = [{id:1,employeeId:'E1001',name:'Alice Johnson',email:'alice@flux.com',phone:'+1 555 0100',department:'Operations',designation:'HR Lead',role:'HR',salary:5000,active:1,profile:''},{id:2,employeeId:'E1002',name:'Bob Smith',email:'bob@flux.com',phone:'+1 555 0101',department:'Engineering',designation:'Software Eng',role:'Employee',salary:6000,active:1,profile:''}]; localStorage.setItem(STORAGE_KEY,JSON.stringify(employees)); }
+    localStorage.setItem(LEAVE_KEY, JSON.stringify(leaves)); localStorage.setItem(ATT_KEY, JSON.stringify(att));
+
+    populateUserSwitcher();
+
+  </script>
+</body>
+</html>

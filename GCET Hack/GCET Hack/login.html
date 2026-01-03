@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FLUXHR — Login</title>
+
+<style>
+:root{
+--panel:#111322;
+--stroke:#f5f5f5;
+--accent:#3ec1d5;
+--muted:#a5b4c5;
+}
+*{margin:0;padding:0;box-sizing:border-box;font-family:"Segoe UI",system-ui,sans-serif;}
+
+body{
+min-height:100vh;
+display:flex;
+align-items:center;
+justify-content:center;
+background:radial-gradient(circle at top,#111827 0,#020617 55%);
+color:#e5e7eb;
+padding:2rem;
+}
+
+.container{
+max-width:420px;
+width:100%;
+background:var(--panel);
+padding:2.5rem;
+border:2px solid var(--stroke);
+}
+
+h1{margin-bottom:1rem;}
+
+.role-toggle{
+display:flex;
+gap:.5rem;
+margin-bottom:1.2rem;
+background:#1e293b;
+border:2px solid var(--stroke);
+border-radius:999px;
+padding:.3rem;
+}
+
+.role-btn{
+flex:1;
+border:none;
+background:transparent;
+color:white;
+padding:.6rem;
+border-radius:999px;
+cursor:pointer;
+font-weight:600;
+}
+
+.role-btn.active{
+background:var(--accent);
+color:#000;
+}
+
+label{color:var(--muted);}
+input,select{
+width:100%;
+padding:.9rem;
+margin:.5rem 0 1rem;
+background:#020617;
+border:2px solid var(--stroke);
+color:white;
+}
+
+button{
+width:100%;
+padding:1rem;
+background:var(--accent);
+border:none;
+font-weight:700;
+font-size:1.1rem;
+cursor:pointer;
+}
+
+.link{
+color:var(--accent);
+text-align:center;
+margin-top:1rem;
+cursor:pointer;
+display:none;
+}
+
+.error{
+display:none;
+background:#7f1d1d;
+color:#fca5a5;
+padding:.7rem;
+margin-top:1rem;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1 id="title">HR Login</h1>
+
+  <!-- ROLE SWITCH -->
+  <div class="role-toggle">
+    <button class="role-btn active" id="btnHr">HR</button>
+    <button class="role-btn" id="btnEmp">Employee</button>
+  </div>
+
+  <form id="form">
+    <label>Company</label>
+    <input id="company">
+
+    <!-- HR ONLY -->
+    <div id="hrFields">
+      <label>HR Type</label>
+      <select id="hrType">
+        <option value="">Select HR Type</option>
+        <option>Administrative HR</option>
+        <option>Strategic HR</option>
+        <option>HR Analytics</option>
+      </select>
+    </div>
+
+    <label>Email</label>
+    <input type="email" id="email">
+
+    <label>Password</label>
+    <input type="password" id="password">
+
+    <button id="submitBtn">Login</button>
+
+    <div class="error" id="errorBox"></div>
+  </form>
+
+  <!-- HR ONLY CREATE ACCOUNT -->
+  <span class="link" id="createLink">Create Account (HR Only)</span>
+</div>
+
+<script>
+let role = "hr";
+let mode = "login"; // login | register
+
+const btnHr = btnHrEl = document.getElementById("btnHr");
+const btnEmp = btnEmpEl = document.getElementById("btnEmp");
+const hrFields = document.getElementById("hrFields");
+const title = document.getElementById("title");
+const createLink = document.getElementById("createLink");
+const submitBtn = document.getElementById("submitBtn");
+const errorBox = document.getElementById("errorBox");
+
+btnHr.onclick = () => switchRole("hr");
+btnEmp.onclick = () => switchRole("employee");
+
+function switchRole(r){
+  role = r;
+  mode = "login";
+  errorBox.style.display = "none";
+
+  btnHr.classList.toggle("active", r==="hr");
+  btnEmp.classList.toggle("active", r==="employee");
+
+  hrFields.style.display = r==="hr" ? "block" : "none";
+  createLink.style.display = r==="hr" ? "block" : "none";
+
+  title.textContent = r==="hr" ? "HR Login" : "Employee Login";
+  submitBtn.textContent = "Login";
+}
+
+createLink.onclick = () => {
+  mode = "register";
+  title.textContent = "Create HR Account";
+  submitBtn.textContent = "Create Account";
+};
+
+document.getElementById("form").onsubmit = e => {
+  e.preventDefault();
+  errorBox.style.display = "none";
+
+  const company = company.value.trim();
+  const email = email.value.trim();
+  const password = password.value.trim();
+  const hrType = hrType.value;
+
+  if(!company || !email || !password){
+    showError("All fields required");
+    return;
+  }
+
+  if(role==="hr" && !hrType){
+    showError("Select HR Type");
+    return;
+  }
+
+  // DEMO ROUTING (replace with backend)
+  if(mode==="register"){
+    alert("HR account created (demo)");
+    mode="login";
+    submitBtn.textContent="Login";
+    title.textContent="HR Login";
+    return;
+  }
+
+  if(role==="hr"){
+    window.location.href="admin_dashboard.html";
+  }else{
+    window.location.href="employee_dashboard.html";
+  }
+};
+
+function showError(msg){
+  errorBox.textContent = msg;
+  errorBox.style.display = "block";
+}
+</script>
+
+</body>
+</html>
